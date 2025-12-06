@@ -16,6 +16,9 @@ from ibkr_client import IBKRClient
 
 from datetime import datetime
 import os, json
+import requests
+
+
 
 # ----------------------------------------
 # Portfolio → IBKR Hesap mapping
@@ -31,7 +34,7 @@ portfolio_to_account = {
 #  False  -> Sadece log + admin panel (şu an güvenli)
 #  True   -> IBKR'a gerçek emir yollar
 # ----------------------------------------
-LIVE_MODE = False
+LIVE_MODE = True
 
 
 def send_order_to_ibkr(symbol, side, qty, usd_amount,
@@ -64,6 +67,50 @@ def send_order_to_ibkr(symbol, side, qty, usd_amount,
 
 app = Flask(__name__)
 ibkr_client = IBKRClient()
+
+# ----------------------------------------
+# ACCOUNT SUMMARY (GERÇEK IBKR)
+# /api/account  -> admin tarafı burayı kullanacak
+# ----------------------------------------
+
+
+# ----------------------------------------
+# ACCOUNT SUMMARY (GERÇEK IBKR – ADMIN PROXY)
+# /api/account  -> admin'deki /admin/api/account'tan veri çeker
+# ----------------------------------------
+@app.route("/api/account", methods=["GET"])
+def api_account():
+    """
+    3 IBKR hesabının (U148..., U796..., U233...) özetini döner.
+    Veri kaynağı: Admin servisi (5056) -> /admin/api/account
+    """
+    try:
+        resp = requests.get(
+            "http://127.0.0.1:5056/admin/api/account",
+            timeout=3
+        )
+        resp.raise_for_status()
+        data = resp.json()
+    except Exception as e:
+        print("api_account proxy error:", e)
+        return jsonify({
+            "ok": False,
+            "error": str(e),
+            "account": None,
+            "accounts": {},
+            "source": "admin_proxy"
+        }), 500
+
+    if isinstance(data, dict):
+        data.setdefault("ok", True)
+        data.setdefault("source", "admin_proxy")
+
+    return jsonify(data)
+
+
+# --- buraya kadar---
+
+
 
 # --- Sağlık kontrolü endpoint'i ---
 @app.route("/api/status")

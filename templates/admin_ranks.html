@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}
+
+{% block page_title %}ESEN Stock Ranks{% endblock %}
+{% block header_title_inner %}ESEN Stock Ranks{% endblock %}
+{% block header_subtitle %}
+Hisseler için ESEN skoru (0–100) ve A+/A/B/C/D notu veren ranking sistemi.
+{% endblock %}
+
+{% block content %}
+<div class="card-section">
+  <div class="card-section-title">ESEN Stock Ranks – Roadmap</div>
+  <div class="card-section-sub">
+    Bu ekran, hem portföy listesi hem de hisse bazlı skor detay sayfaları için çekirdek olacak.
+  </div>
+  <ul style="margin-top:8px; padding-left:18px; font-size:12px; color:var(--text-soft);">
+    <li>Toplu liste: sembol, ESEN skor, not, rol</li>
+    <li>Detay sayfası: trend, volatilite, likidite, temel kalite</li>
+    <li>“ESEN Notu” otomatik açıklama metni</li>
+    <li>Botların sadece A ve B notlu hisselerde işlem açması için filtre</li>
+  </ul>
+</div>
+{% endblock %}

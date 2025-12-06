@@ -51,6 +51,58 @@ def ibkr_account():
     info = b.account_summary()
     return jsonify(info)
 
+# -------------------------
+#  ACCOUNT SUMMARY (GERÇEK)
+#  /api/account  -> admin tarafı burayı kullanacak
+# -------------------------
+@app.route("/api/account", methods=["GET"])
+def api_account():
+    b = app.config.get("MASTER_BROKER")
+    if b is None:
+        # Güvenli fallback
+        return jsonify({
+            "account": None,
+            "accounts": {},
+            "ok": False,
+            "error": "MASTER_BROKER not configured"
+        }), 500
+
+    info = b.account_summary()
+
+    # Eğer adapter zaten istediğimiz formatta dönüyorsa (account + accounts)
+    if isinstance(info, dict) and "accounts" in info and "account" in info:
+        info["ok"] = True
+        return jsonify(info)
+
+    accounts = {}
+
+    # En sık karşılaşacağımız şekil: dict -> { "U9760949": { ... }, "U14813758": { ... } }
+    if isinstance(info, dict):
+        for acc_id, data in info.items():
+            if not isinstance(data, dict):
+                continue
+            accounts[acc_id] = {
+                "buying_power": float(data.get("buying_power", 0) or 0),
+                "cash":         float(data.get("cash", 0) or 0),
+                "equity":       float(data.get("equity", 0) or 0),
+                "currency":     data.get("currency", "USD"),
+            }
+
+    # Ana hesabı ilk bulduğumuz key olarak seçelim (örneğin U9760949)
+    main_key = next(iter(accounts.keys()), None)
+    main_account = None
+    if main_key is not None:
+        main_account = {"account": main_key}
+        main_account.update(accounts[main_key])
+
+    return jsonify({
+        "account":  main_account,
+        "accounts": accounts,
+        "ok": True,
+        "raw": info  # debug için; istersen sonra silebiliriz
+    })
+
+
 
 
 # -------------------------

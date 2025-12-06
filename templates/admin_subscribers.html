@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}
+
+{% block page_title %}Subscribers{% endblock %}
+{% block header_title_inner %}Subscribers{% endblock %}
+{% block header_subtitle %}
+Abone listesi, planları, bakiye durumu ve copy-trade bağlantıları.
+{% endblock %}
+
+{% block content %}
+<div class="card-section">
+  <div class="card-section-title">Subscribers – Roadmap</div>
+  <div class="card-section-sub">
+    Buraya tüm abonelerin listesi ve temel kontrol butonları gelecek.
+  </div>
+  <ul style="margin-top:8px; padding-left:18px; font-size:12px; color:var(--text-soft);">
+    <li>Abone tablosu: isim, e-posta, plan, equity, risk çarpanı</li>
+    <li>Copy-Trade durumu (ON/OFF), günlük zarar limiti</li>
+    <li>Son ödeme tarihi, plan tipi (Basic / Pro / Fund)</li>
+    <li>Abone detay sayfası linki ve log’lar</li>
+  </ul>
+</div>
+{% endblock %}

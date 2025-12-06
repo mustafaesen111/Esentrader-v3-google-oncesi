@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}
+
+{% block page_title %}Risk Dashboard{% endblock %}
+{% block header_title_inner %}Risk Dashboard{% endblock %}
+{% block header_subtitle %}
+Portföy riski, kaldıraç, günlük zarar limitleri ve exposure özet ekranı.
+{% endblock %}
+
+{% block content %}
+<div class="card-section">
+  <div class="card-section-title">Risk Dashboard – Roadmap</div>
+  <div class="card-section-sub">
+    Bu ekran, tüm sistem için tek yerden risk fotoğrafını gösterecek.
+  </div>
+  <ul style="margin-top:8px; padding-left:18px; font-size:12px; color:var(--text-soft);">
+    <li>Toplam exposure (altın, hisse, nakit, kripto dağılımı)</li>
+    <li>Günlük / haftalık PnL eğrisi ve limitlere uzaklık</li>
+    <li>Bot başına risk durumu ve uyarılar</li>
+    <li>“Panik butonu” ve acil durdurma kontrolleri</li>
+  </ul>
+</div>
+{% endblock %}

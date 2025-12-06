@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}
+
+{% block page_title %}Settings & Logs{% endblock %}
+{% block header_title_inner %}Settings & Logs{% endblock %}
+{% block header_subtitle %}
+Sistem ayarları, API anahtarları (masked), log görüntüleme ve bakım araçları.
+{% endblock %}
+
+{% block content %}
+<div class="card-section">
+  <div class="card-section-title">Settings & Logs – Roadmap</div>
+  <div class="card-section-sub">
+    Bu ekran, sistem bakımı ve log incelemesi için ana panel olacak.
+  </div>
+  <ul style="margin-top:8px; padding-left:18px; font-size:12px; color:var(--text-soft);">
+    <li>API anahtarı durumları (gizli gösterim, son test zamanı)</li>
+    <li>Service health check özeti</li>
+    <li>Uygulama log’ları (admin, boru, copy-engine)</li>
+    <li>Bakım butonları (cache temizle, servis restart, test sinyali gönder)</li>
+  </ul>
+</div>
+{% endblock %}

@@ -58,6 +58,8 @@ class IBKRClient:
                 "error": str(e),
             }
 
+
+
     def get_status(self):
         """Uzak /api/ibkr/status endpoint'ini çağırır."""
         return self._request_json("/api/ibkr/status")
@@ -65,3 +67,22 @@ class IBKRClient:
     def get_positions(self):
         """Uzak /api/ibkr/positions endpoint'ini çağırır."""
         return self._request_json("/api/ibkr/positions")
+
+    def get_account_summary(self):
+        """
+        IBKR tarafındaki hesap özet endpoint'ini çağırır.
+        Şu anda status/positions ile aynı prefix'i kullanıyoruz: /api/ibkr/...
+        """
+        return self._request_json("/api/ibkr/account")
+        # NOT: Eğer ileride backend'de path değişirse
+        # buradaki string'i güncellememiz yeterli:
+        # return self._request_json("/api/account_summary")   vs.
+
+
+
+
+
+
+
+
+

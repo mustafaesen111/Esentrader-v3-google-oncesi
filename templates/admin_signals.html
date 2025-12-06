@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}
+
+{% block page_title %}Signals Monitor{% endblock %}
+{% block header_title_inner %}Signals Monitor{% endblock %}
+{% block header_subtitle %}
+TradingView ve diğer kaynaklardan gelen sinyallerin canlı takibi.
+{% endblock %}
+
+{% block content %}
+<div class="card-section">
+  <div class="card-section-title">Signals Monitor – Roadmap</div>
+  <div class="card-section-sub">
+    Buraya sinyal kuyruğu, hangi stratejiden geldiği ve işlenme durumu gelecek.
+  </div>
+  <ul style="margin-top:8px; padding-left:18px; font-size:12px; color:var(--text-soft);">
+    <li>Son X sinyalin listesi (symbol, timeframe, strateji)</li>
+    <li>İşlem açıldı mı / reddedildi mi durum sütunu</li>
+    <li>Hata alan sinyaller ve açıklama</li>
+    <li>Filtreler: strateji, sembol, zaman aralığı</li>
+  </ul>
+</div>
+{% endblock %}

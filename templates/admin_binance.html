@@ -1,0 +1,23 @@
+{% extends "admin_base.html" %}
+
+{% block page_title %}Binance Panel{% endblock %}
+{% block header_title_inner %}Binance Panel{% endblock %}
+{% block header_subtitle %}
+Binance spot hesabını izleme ve manuel trade paneli için tasarlanan ekran.
+{% endblock %}
+
+{% block content %}
+<div class="card-section">
+  <div class="card-section-title">Binance Panel – Roadmap</div>
+  <div class="card-section-sub">
+    Bu sayfa, gerçek Binance API bağlantısı geldiğinde canlı spot pozisyonları
+    ve trade panelini gösterecek.
+  </div>
+  <ul style="margin-top:8px; padding-left:18px; font-size:12px; color:var(--text-soft);">
+    <li>Hesap özeti (USDT bakiye, toplam equity)</li>
+    <li>Açık pozisyonlar tablosu (symbol, qty, entry, PnL)</li>
+    <li>Hızlı AL/SAT paneli (market / limit, TP–SL)</li>
+    <li>Son işlemler ve hata log’ları</li>
+  </ul>
+</div>
+{% endblock %}

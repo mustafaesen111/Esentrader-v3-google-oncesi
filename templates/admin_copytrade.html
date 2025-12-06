@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}
+
+{% block page_title %}Copy-Trade{% endblock %}
+{% block header_title_inner %}Copy-Trade Paneli{% endblock %}
+{% block header_subtitle %}
+Master hesabın işlemlerini abonelere kopyalamak için kontrol paneli.
+{% endblock %}
+
+{% block content %}
+<div class="card-section">
+  <div class="card-section-title">Copy-Trade – Roadmap</div>
+  <div class="card-section-sub">
+    Buraya master hesap durumu, kuyruğa düşen emirler ve abone kopyalama istatistikleri gelecek.
+  </div>
+  <ul style="margin-top:8px; padding-left:18px; font-size:12px; color:var(--text-soft);">
+    <li>Master hesap özeti (equity, açık pozisyon sayısı)</li>
+    <li>Aktif aboneler listesi ve risk çarpanı</li>
+    <li>Son kopyalanan 20 işlem ve hata oranı</li>
+    <li>Copy-Trade ON/OFF, günlük zarar limiti ayarları</li>
+  </ul>
+</div>
+{% endblock %}

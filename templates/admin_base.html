@@ -543,27 +543,42 @@
         </ul>
 
         <!-- ESEN SYSTEM -->
-        <div class="sidebar-section-title">ESEN System</div>
-        <ul class="nav-list">
-          <li class="nav-item">
-            <a class="nav-link{% if request.path == '/admin/ranks' %} active{% endif %}" href="/admin/ranks">
-              <span class="label">ESEN Stock Ranks</span>
-              <span class="nav-pill nav-pill-soon">Yakında</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link{% if request.path == '/admin/signals' %} active{% endif %}" href="/admin/signals">
-              <span class="label">Signals Monitor</span>
-              <span class="nav-pill nav-pill-soon">Yakında</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link{% if request.path == '/admin/risk' %} active{% endif %}" href="/admin/risk">
-              <span class="label">Risk Dashboard</span>
-              <span class="nav-pill nav-pill-soon">Yakında</span>
-            </a>
-          </li>
-        </ul>
+
+    <!-- ESEN SYSTEM -->
+    <div class="sidebar-section-title">ESEN System</div>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a class="nav-link{% if request.path == '/admin/ranks' %} active{% endif %}" href="/admin/ranks">
+          <span class="label">ESEN Stock Ranks</span>
+          <span class="nav-pill nav-pill--soon">Yakında</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link{% if request.path == '/admin/signals' %} active{% endif %}" href="/admin/signals">
+          <span class="label">Signals Monitor</span>
+          <span class="nav-pill nav-pill--soon">Yakında</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link{% if request.path == '/admin/risk' %} active{% endif %}" href="/admin/risk">
+          <span class="label">Risk Dashboard</span>
+          <span class="nav-pill nav-pill--soon">Yakında</span>
+        </a>
+      </li>
+
+      <!-- YENİ: Bot Risk Profilleri -->
+      <li class="nav-item">
+        <a class="nav-link{% if request.path == '/admin/bot-risk' %} active{% endif %}" href="/admin/bot-risk">
+          <span class="label">Bot Risk Profilleri</span>
+          <span class="nav-pill">Yeni</span>
+        </a>
+      </li>
+    </ul>
+
+
+
 
         <!-- SUBSCRIBERS -->
         <div class="sidebar-section-title">Subscribers</div>

@@ -1,0 +1,123 @@
+{% extends "admin_base.html" %}
+
+{% block page_title %}Trade History{% endblock %}
+{% block header_title_inner %}Trade History{% endblock %}
+{% block header_subtitle %}
+Tüm bot ve manuel işlemlerin zaman çizelgesi ve performans özeti.
+{% endblock %}
+
+{% block content %}
+<div class="card-section">
+  <div class="card-section-title">
+    Bot + Manuel tüm emirlerin zaman çizelgesi (son 200 kayıt).
+  </div>
+  <button id="btn-refresh-history" class="btn btn-sm" style="margin-top:10px;">
+    Yenile
+  </button>
+
+  <div class="table-wrapper" style="margin-top:16px; overflow-x:auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tarih (UTC)</th>
+          <th>Sembol</th>
+          <th>Yön</th>
+          <th>Miktar</th>
+          <th>USD</th>
+          <th>TP%</th>
+          <th>SL%</th>
+          <th>Portföy</th>
+          <th>Kaynak</th>
+          <th>Not</th>
+        </tr>
+      </thead>
+      <tbody id="history-body">
+        <tr><td colspan="10">Yükleniyor...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+async function loadHistory() {
+  const tbody = document.getElementById("history-body");
+  if (!tbody) return;
+
+  tbody.innerHTML = "<tr><td colspan='10'>Yükleniyor...</td></tr>";
+
+  try {
+    const resp = await fetch("/admin/api/history");
+    if (!resp.ok) {
+      tbody.innerHTML = "<tr><td colspan='10'>History API hatası (HTTP).</td></tr>";
+      return;
+    }
+    const data = await resp.json();
+
+    if (!data.ok) {
+      tbody.innerHTML = "<tr><td colspan='10'>History API cevap hatası.</td></tr>";
+      return;
+    }
+
+    const items = data.history || [];
+
+    if (!items.length) {
+      tbody.innerHTML = "<tr><td colspan='10'>Kayıt bulunamadı.</td></tr>";
+      return;
+    }
+
+    tbody.innerHTML = "";
+
+    // En yeni kayıt en üstte
+    items.reverse().forEach(item => {
+      const tr = document.createElement("tr");
+
+      const ts = item.ts || "";
+      const symbol = item.symbol || "";
+      const sideRaw = (item.side || "").toUpperCase();
+      const side = sideRaw === "BUY" ? "AL" : sideRaw === "SELL" ? "SAT" : sideRaw;
+
+      const qty = item.quantity != null ? item.quantity : "";
+      const usd = item.usd_amount != null ? item.usd_amount : "";
+      const tp = item.tp_percent != null ? item.tp_percent : "";
+      const sl = item.sl_percent != null ? item.sl_percent : "";
+      const source = item.source || "";
+      const note = item.note || "";
+
+      // Portföy bilgisi
+      let portfolio = item.portfolio || "growth";
+      if (portfolio === "gold") portfolio = "Gold";
+      else if (portfolio === "power_etf") portfolio = "Power ETF";
+      else if (portfolio === "growth") portfolio = "Growth";
+
+      const rowHtml = `
+        <tr>
+          <td>${ts}</td>
+          <td>${symbol}</td>
+          <td>${side}</td>
+          <td>${qty}</td>
+          <td>${usd}</td>
+          <td>${tp}</td>
+          <td>${sl}</td>
+          <td>${portfolio}</td>
+          <td>${source}</td>
+          <td>${note}</td>
+        </tr>
+      `;
+      tr.innerHTML = rowHtml.trim();
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error("loadHistory error:", err);
+    tbody.innerHTML = "<tr><td colspan='10'>History verisi okunamadı.</td></tr>";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  const btn = document.getElementById("btn-refresh-history");
+  if (btn) {
+    btn.addEventListener("click", loadHistory);
+  }
+  loadHistory();
+});
+</script>
+{% endblock %}

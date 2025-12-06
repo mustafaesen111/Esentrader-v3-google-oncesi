@@ -1,0 +1,124 @@
+{% extends "admin_base.html" %}
+
+{% block page_title %}Trade History{% endblock %}
+{% block header_title_inner %}Trade History{% endblock %}
+{% block header_subtitle %}
+Tüm bot ve manuel işlemlerin zaman çizelgesi ve performans özeti.
+{% endblock %}
+
+{% block content %}
+
+<div class="card mb-4">
+  <div class="card-header border-0 d-flex justify-content-between align-items-center">
+    <div>
+      <h6 class="mb-0">Trade History</h6>
+      <p class="text-xs text-secondary mb-0">
+        Bot + manuel tüm emirlerin zaman çizelgesi (son 200 kayıt).
+      </p>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-light" id="btn-refresh-history">
+      Yenile
+    </button>
+  </div>
+
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-dark table-hover mb-0" id="history-table">
+        <thead>
+          <tr>
+            <th class="text-xs">Tarih (UTC)</th>
+            <th class="text-xs">Sembol</th>
+            <th class="text-xs">Yön</th>
+            <th class="text-xs">Miktar</th>
+            <th class="text-xs">USD</th>
+            <th class="text-xs">TP%</th>
+            <th class="text-xs">SL%</th>
+            <th class="text-xs">Kaynak</th>
+            <th class="text-xs">Not</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody">
+          <tr>
+            <td colspan="9" class="text-center py-4 text-muted">
+              Veri yükleniyor...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+async function loadTradeHistory() {
+  const tbody = document.getElementById("history-tbody");
+  if (!tbody) return;
+
+  tbody.innerHTML =
+    '<tr><td colspan="9" class="text-center py-4 text-muted">Yükleniyor...</td></tr>';
+
+  try {
+    const resp = await fetch("/admin/api/history");
+    const data = await resp.json();
+
+    if (!data.ok) throw new Error("API error");
+
+    const rows = data.history || [];
+    if (!rows.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="9" class="text-center py-4 text-muted">Kayıt bulunamadı.</td></tr>';
+      return;
+    }
+
+    const html = rows
+      .map((h) => {
+        const ts = h.ts || "";
+        const sym = h.symbol || "";
+        const side = (h.side || "").toUpperCase();
+        const qty = h.quantity ?? "";
+        const usd = h.usd_amount ?? "";
+        const tp = h.tp_percent ?? "";
+        const sl = h.sl_percent ?? "";
+        const src = h.source ?? "";
+        const note = h.note ?? "";
+
+        const sideBadge =
+          side === "BUY"
+            ? '<span class="badge bg-success">AL</span>'
+            : '<span class="badge bg-danger">SAT</span>';
+
+        return `
+          <tr>
+            <td class="text-xs">${ts}</td>
+            <td class="text-xs fw-bold">${sym}</td>
+            <td class="text-xs">${sideBadge}</td>
+            <td class="text-xs">${qty}</td>
+            <td class="text-xs">${usd}</td>
+            <td class="text-xs">${tp}</td>
+            <td class="text-xs">${sl}</td>
+            <td class="text-xs text-muted">${src}</td>
+            <td class="text-xs">${note}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    tbody.innerHTML = html;
+  } catch (err) {
+    console.error("History load error:", err);
+    tbody.innerHTML =
+      '<tr><td colspan="9" class="text-center py-4 text-danger">Veri yüklenirken hata oluştu.</td></tr>';
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadTradeHistory();
+
+  const btn = document.getElementById("btn-refresh-history");
+  if (btn) {
+    btn.addEventListener("click", loadTradeHistory);
+  }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,903 @@
+{% extends "admin_base.html" %}
+
+{% block page_title %}Bot Risk Profilleri{% endblock %}
+{% block header_title_inner %}Bot Risk Profilleri{% endblock %}
+{% block header_subtitle %}
+TradingView botlarının, sembol bazlı emir tutarları ve risk parametreleri. Her satır 1 bot profilini temsil eder.
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+  /* ================= HESAP ÖZETİ PİLL'LERİ ================= */
+
+  .bot-account-summary {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    color: #e5ecff;
+  }
+
+  .bot-account-pill {
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid #1f2a3b;
+    background: #050a13;
+    box-shadow: 0 0 0 1px rgba(23,201,100,0.08);
+    white-space: nowrap;
+  }
+
+  .bot-account-pill span.label {
+    color: #9caac7;
+  }
+
+  .bot-account-pill span.value {
+    color: #facc15;
+    font-weight: 600;
+  }
+
+  /* ================= HESAP ÖZETİ PİLL'LERİ BİTİŞ ALT KISMI ================= */
+
+  /* Genel kart ve tablo stilleri – mevcut temayla aynı tonda */
+
+  .card-section {
+    margin-bottom: 28px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: #e5ecff;
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: #9caac7;
+  }
+
+  .pill-badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(23,201,100,0.06);
+    border: 1px solid rgba(23,201,100,0.4);
+    color: #17c964;
+  }
+
+  .bot-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .bot-table thead tr {
+    background: rgba(9,17,35,0.96);
+  }
+
+  .bot-table th,
+  .bot-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    white-space: nowrap;
+  }
+
+  .bot-table th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #9caac7;
+  }
+
+  .bot-table tbody tr.bot-row:hover {
+    background: rgba(39, 125, 255, 0.08);
+    cursor: pointer;
+  }
+
+  /* Tablo içinde sadece düzenlenebilir hücreler – açık renk */
+  .bot-editable {
+    color: #e6fffa;
+    font-weight: 500;
+  }
+
+  /* Tablo içinde sadece okunur (TP, SL, Hesap Dönüşüm vb.) hücreler */
+  .bot-readonly {
+    opacity: 0.8;
+  }
+
+  /* Hesap Dönüşüm sütunu */
+  .bot-conversion {
+    font-size: 11px;
+    color: #f5a524;
+  }
+
+  /* Rozetler */
+  .badge-success {
+    color: #17c964;
+    background: rgba(23,201,100,0.1);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+
+  .badge-warning {
+    color: #f5a524;
+    background: rgba(245,165,36,0.1);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+
+  .badge-muted {
+    color: #9caac7;
+    background: rgba(156,170,199,0.12);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+
+  /* ================= MODAL ================= */
+
+  .bot-modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 9999;
+  }
+
+  .bot-modal-dialog {
+    width: 780px;
+    max-width: 96vw;
+    background: #050a13;
+    border-radius: 18px;
+    border: 1px solid #1f2a3b;
+    box-shadow: 0 32px 96px rgba(0,0,0,0.65);
+    padding: 18px 22px 20px 22px;
+  }
+
+  .bot-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .bot-modal-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #e5ecff;
+  }
+
+  .bot-modal-close {
+    background: none;
+    border: none;
+    color: #9caac7;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .bot-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 14px;
+    margin-bottom: 12px;
+  }
+
+  .bot-form-group label {
+    font-size: 11px;
+    color: #9caac7;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .bot-form-group input {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 9px;
+    border: 1px solid #1f2a3b;
+    background: #050a13;
+    color: #e5ecff;
+    font-size: 12px;
+  }
+
+  /* Modal içinde değiştirilebilir alanlar – YEŞİL / SARI ton */
+  .bot-input-editable {
+    background: #041b11;
+    border-color: #089f5b;
+  }
+
+  /* Modal içinde sadece okunan alanlar – daha koyu */
+  .bot-input-readonly {
+    background: #050a13;
+    border-color: #1f2a3b;
+    color: #9caac7;
+  }
+
+  .bot-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .bot-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+
+  .bot-btn-secondary {
+    background: transparent;
+    border-color: #38445c;
+    color: #e5ecff;
+  }
+
+  .bot-btn-primary {
+    background: #17c964;
+    border-color: #17c964;
+    color: #020409;
+  }
+
+  .bot-btn-primary[disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
+</style>
+
+<h1 style="color:#facc15; text-align:center; margin-bottom:16px; font-size:18px;">
+  TEST v2 – Bu yazıyı görüyorsan admin_bot_risk.html çalışıyor.
+</h1>
+
+<div class="card-section">
+  <!-- GENEL BAKIŞ KARTI -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">GENEL BAKIŞ</div>
+        <div class="card-sub">
+          Bu tabloda her satır, TradingView'den gelen bir <strong>bot_key + symbol + timeframe</strong> kombinasyonunu temsil eder.
+          Emir boyutunu <strong>USD</strong> ya da <strong>% Portföy</strong> olarak ayarlayabilirsin.
+        </div>
+      </div>
+      <span class="pill-badge">Sinyal fabrikası TV, risk router'ı Admin</span>
+    </div>
+    <div class="card-body">
+      <ul style="font-size:12px; color:#9caac7; padding-left:18px; margin:0;">
+        <li><strong>USD modu:</strong> Her sinyalde sabit dolarlık emir gönderilir.</li>
+        <li><strong>% Portföy modu:</strong> Hesabın toplam equity’sinin yüzdesi kadar emir açılır.</li>
+        <li><strong>Max Açık İşlem:</strong> Aynı bot için aynı anda açık olabilecek maksimum pozisyon sayısı.</li>
+        <li><strong>Hesap Dönüşüm:</strong> USD &lt;→ % Portföy eşlemesini gösterir (örnek equity değerleriyle).</li>
+        <li><strong>Durum:</strong> Bot profili aktif/pasif. Pasif olanlar sinyal gelse bile emir göndermez.</li>
+      </ul>
+    
+           <div id="botAccountSummary" class="bot-account-summary">
+      <!-- Hesap özetleri JS ile doldurulacak -->
+    </div>
+
+     </div>
+  </section>
+
+  <!-- ================== GROWTH TABLOSU ================== -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">BOT RİSK TABLOSU</div>
+        <div class="card-sub">Bu tablo GROWTH portföyündeki botları gösterir.</div>
+      </div>
+      <span class="pill-badge">GROWTH</span>
+    </div>
+
+    <div class="card-body">
+      <table class="bot-table">
+        <thead>
+          <tr>
+            <th>Bot</th>
+            <th>Symbol</th>
+            <th>TF</th>
+            <th>Hesap</th>
+            <th>Portföy</th>
+            <th>Emir Modu</th>
+            <th>USD / Emir</th>
+            <th>% / Emir</th>
+            <th>Max Açık</th>
+            <th>TP %</th>
+            <th>SL %</th>
+            <th>Hesap Dönüşüm</th>
+            <th>Durum</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- GROWTH – GLDM -->
+          <tr class="bot-row" data-equity="4500">
+            <td>GLDM_V3B – Growth</td>
+            <td>GLDM</td>
+            <td>4H</td>
+            <td class="bot-editable">U9760949</td>
+            <td class="bot-editable">growth</td>
+            <td>USD</td>
+            <td class="bot-editable">90</td>
+            <td class="bot-editable"></td>
+            <td>4</td>
+            <td class="bot-readonly">2.4</td>
+            <td class="bot-readonly">2.0</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-success">Aktif</span></td>
+          </tr>
+
+          <!-- GROWTH – SIVR -->
+          <tr class="bot-row" data-equity="4500">
+            <td>SIVR_V3B – Growth</td>
+            <td>SIVR</td>
+            <td>4H</td>
+            <td class="bot-editable">U9760949</td>
+            <td class="bot-editable">growth</td>
+            <td>USD</td>
+            <td class="bot-editable">60</td>
+            <td class="bot-editable"></td>
+            <td>4</td>
+            <td class="bot-readonly">2.7</td>
+            <td class="bot-readonly">2.0</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-success">Aktif</span></td>
+          </tr>
+
+          <!-- GROWTH – GOLD_CORE GLDM -->
+          <tr class="bot-row" data-equity="4500">
+            <td>GOLD_CORE</td>
+            <td>GLDM</td>
+            <td>1D</td>
+            <td class="bot-editable">U9760949</td>
+            <td class="bot-editable">growth</td>
+            <td>% Portföy</td>
+            <td class="bot-editable"></td>
+            <td class="bot-editable">3.0</td>
+            <td>3</td>
+            <td class="bot-readonly">2.0</td>
+            <td class="bot-readonly">2.5</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-warning">Sınırlı</span></td>
+          </tr>
+
+          <!-- GROWTH – GOLD_CORE SIVR -->
+          <tr class="bot-row" data-equity="4500">
+            <td>GOLD_CORE</td>
+            <td>SIVR</td>
+            <td>1D</td>
+            <td class="bot-editable">U9760949</td>
+            <td class="bot-editable">growth</td>
+            <td>% Portföy</td>
+            <td class="bot-editable"></td>
+            <td class="bot-editable">3.0</td>
+            <td>3</td>
+            <td class="bot-readonly">2.0</td>
+            <td class="bot-readonly">2.5</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-warning">Sınırlı</span></td>
+          </tr>
+
+          <!-- GROWTH – POWER_GROWTH NVDA -->
+          <tr class="bot-row" data-equity="4500">
+            <td>POWER_GROWTH</td>
+            <td>NVDA</td>
+            <td>4H</td>
+            <td class="bot-editable">U9760949</td>
+            <td class="bot-editable">growth</td>
+            <td>% Portföy</td>
+            <td class="bot-editable"></td>
+            <td class="bot-editable">1.5</td>
+            <td>6</td>
+            <td class="bot-readonly">3.0</td>
+            <td class="bot-readonly">3.0</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-muted">Pasif</span></td>
+          </tr>
+
+          <!-- GROWTH – POWER_GROWTH MSFT -->
+          <tr class="bot-row" data-equity="4500">
+            <td>POWER_GROWTH</td>
+            <td>MSFT</td>
+            <td>4H</td>
+            <td class="bot-editable">U9760949</td>
+            <td class="bot-editable">growth</td>
+            <td>% Portföy</td>
+            <td class="bot-editable"></td>
+            <td class="bot-editable">1.5</td>
+            <td>6</td>
+            <td class="bot-readonly">3.0</td>
+            <td class="bot-readonly">3.0</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-muted">Pasif</span></td>
+          </tr>
+
+          <!-- GROWTH – POWER_GROWTH AMZN -->
+          <tr class="bot-row" data-equity="4500">
+            <td>POWER_GROWTH</td>
+            <td>AMZN</td>
+            <td>4H</td>
+            <td class="bot-editable">U9760949</td>
+            <td class="bot-editable">growth</td>
+            <td>% Portföy</td>
+            <td class="bot-editable"></td>
+            <td class="bot-editable">1.5</td>
+            <td>6</td>
+            <td class="bot-readonly">3.0</td>
+            <td class="bot-readonly">3.0</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-muted">Pasif</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================== GOLD TABLOSU ================== -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">BOT RİSK TABLOSU</div>
+        <div class="card-sub">Bu tablo GOLD portföyündeki botları gösterir.</div>
+      </div>
+      <span class="pill-badge">GOLD</span>
+    </div>
+
+    <div class="card-body">
+      <table class="bot-table">
+        <thead>
+          <tr>
+            <th>Bot</th>
+            <th>Symbol</th>
+            <th>TF</th>
+            <th>Hesap</th>
+            <th>Portföy</th>
+            <th>Emir Modu</th>
+            <th>USD / Emir</th>
+            <th>% / Emir</th>
+            <th>Max Açık</th>
+            <th>TP %</th>
+            <th>SL %</th>
+            <th>Hesap Dönüşüm</th>
+            <th>Durum</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- GOLD – GLDM -->
+          <tr class="bot-row" data-equity="3000">
+            <td>GLDM_V3B – Growth</td>
+            <td>GLDM</td>
+            <td>4H</td>
+            <td class="bot-editable">U14813758</td>
+            <td class="bot-editable">gold</td>
+            <td>USD</td>
+            <td class="bot-editable">90</td>
+            <td class="bot-editable"></td>
+            <td>4</td>
+            <td class="bot-readonly">2.4</td>
+            <td class="bot-readonly">2.0</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-success">Aktif</span></td>
+          </tr>
+
+          <!-- GOLD – SIVR -->
+          <tr class="bot-row" data-equity="3000">
+            <td>SIVR_V3B – Growth</td>
+            <td>SIVR</td>
+            <td>4H</td>
+            <td class="bot-editable">U14813758</td>
+            <td class="bot-editable">gold</td>
+            <td>USD</td>
+            <td class="bot-editable">60</td>
+            <td class="bot-editable"></td>
+            <td>4</td>
+            <td class="bot-readonly">2.7</td>
+            <td class="bot-readonly">2.0</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-success">Aktif</span></td>
+          </tr>
+
+          <!-- GOLD – GOLD_CORE GLDM -->
+          <tr class="bot-row" data-equity="3000">
+            <td>GOLD_CORE</td>
+            <td>GLDM</td>
+            <td>1D</td>
+            <td class="bot-editable">U14813758</td>
+            <td class="bot-editable">gold</td>
+            <td>% Portföy</td>
+            <td class="bot-editable"></td>
+            <td class="bot-editable">3.0</td>
+            <td>3</td>
+            <td class="bot-readonly">2.0</td>
+            <td class="bot-readonly">2.5</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-warning">Sınırlı</span></td>
+          </tr>
+
+          <!-- GOLD – GOLD_CORE SIVR -->
+          <tr class="bot-row" data-equity="3000">
+            <td>GOLD_CORE</td>
+            <td>SIVR</td>
+            <td>1D</td>
+            <td class="bot-editable">U14813758</td>
+            <td class="bot-editable">gold</td>
+            <td>% Portföy</td>
+            <td class="bot-editable"></td>
+            <td class="bot-editable">3.0</td>
+            <td>3</td>
+            <td class="bot-readonly">2.0</td>
+            <td class="bot-readonly">2.5</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-warning">Sınırlı</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================== POWER ETF TABLOSU ================== -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">BOT RİSK TABLOSU</div>
+        <div class="card-sub">Bu tablo POWER_ETF portföyündeki botları gösterir.</div>
+      </div>
+      <span class="pill-badge">POWER ETF</span>
+    </div>
+
+    <div class="card-body">
+      <table class="bot-table">
+        <thead>
+          <tr>
+            <th>Bot</th>
+            <th>Symbol</th>
+            <th>TF</th>
+            <th>Hesap</th>
+            <th>Portföy</th>
+            <th>Emir Modu</th>
+            <th>USD / Emir</th>
+            <th>% / Emir</th>
+            <th>Max Açık</th>
+            <th>TP %</th>
+            <th>SL %</th>
+            <th>Hesap Dönüşüm</th>
+            <th>Durum</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- POWER ETF – NVDA -->
+          <tr class="bot-row" data-equity="5000">
+            <td>POWER_GROWTH</td>
+            <td>NVDA</td>
+            <td>4H</td>
+            <td class="bot-editable">U9760949</td>
+            <td class="bot-editable">power_etf</td>
+            <td>USD</td>
+            <td class="bot-editable">90</td>
+            <td class="bot-editable"></td>
+            <td>4</td>
+            <td class="bot-readonly">3.0</td>
+            <td class="bot-readonly">2.5</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-success">Aktif</span></td>
+          </tr>
+
+          <!-- POWER ETF – MSFT -->
+          <tr class="bot-row" data-equity="5000">
+            <td>POWER_GROWTH</td>
+            <td>MSFT</td>
+            <td>4H</td>
+            <td class="bot-editable">U9760949</td>
+            <td class="bot-editable">power_etf</td>
+            <td>USD</td>
+            <td class="bot-editable">90</td>
+            <td class="bot-editable"></td>
+            <td>4</td>
+            <td class="bot-readonly">3.0</td>
+            <td class="bot-readonly">2.5</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-success">Aktif</span></td>
+          </tr>
+
+          <!-- POWER ETF – AMZN -->
+          <tr class="bot-row" data-equity="5000">
+            <td>POWER_GROWTH</td>
+            <td>AMZN</td>
+            <td>4H</td>
+            <td class="bot-editable">U9760949</td>
+            <td class="bot-editable">power_etf</td>
+            <td>USD</td>
+            <td class="bot-editable">90</td>
+            <td class="bot-editable"></td>
+            <td>4</td>
+            <td class="bot-readonly">3.0</td>
+            <td class="bot-readonly">2.5</td>
+            <td class="bot-readonly bot-conversion"></td>
+            <td><span class="badge-success">Aktif</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="mt-3 text-soft" style="margin-top:10px; font-size:11px; color:#9caac7;">
+    Şu anda bu tablo sadece tasarım amaçlıdır. Sonraki adımda her satıra tıklayınca açılan
+    <strong>"Bot Düzenle"</strong> paneli üzerinden Hesap, Portföy, USD / Emir ve Durum alanlarını düzenleyip kaydedebileceksin.
+  </p>
+</div>
+
+<!-- ================= MODAL HTML ================= -->
+
+<div class="bot-modal" id="botModal">
+  <div class="bot-modal-dialog">
+    <div class="bot-modal-header">
+      <div class="bot-modal-title" id="botModalTitle">Bot Profili</div>
+      <button type="button" class="bot-modal-close" id="botModalClose">&times;</button>
+    </div>
+
+    <div class="bot-modal-grid">
+      <div class="bot-form-group">
+        <label>Bot Adı</label>
+        <input id="edit_bot_name" type="text" class="bot-input-readonly" readonly>
+      </div>
+      <div class="bot-form-group">
+        <label>Symbol</label>
+        <input id="edit_symbol" type="text" class="bot-input-readonly" readonly>
+      </div>
+      <div class="bot-form-group">
+        <label>Timeframe</label>
+        <input id="edit_tf" type="text" class="bot-input-readonly" readonly>
+      </div>
+
+      <div class="bot-form-group">
+        <label>Hesap</label>
+        <input id="edit_account" type="text" class="bot-input-editable">
+      </div>
+      <div class="bot-form-group">
+        <label>Portföy</label>
+        <input id="edit_portfolio" type="text" class="bot-input-editable">
+      </div>
+      <div class="bot-form-group">
+        <label>Emir Modu</label>
+        <input id="edit_mode" type="text" class="bot-input-editable">
+      </div>
+
+      <div class="bot-form-group">
+        <label>USD / Emir</label>
+        <input id="edit_usd_per_order" type="text" class="bot-input-editable">
+      </div>
+      <div class="bot-form-group">
+        <label>% / Emir</label>
+        <input id="edit_pct_per_order" type="text" class="bot-input-editable">
+      </div>
+      <div class="bot-form-group">
+        <label>Max Açık İşlem</label>
+        <input id="edit_max_open" type="text" class="bot-input-readonly" readonly>
+      </div>
+
+      <div class="bot-form-group">
+        <label>TP %</label>
+        <input id="edit_tp_pct" type="text" class="bot-input-readonly" readonly>
+      </div>
+      <div class="bot-form-group">
+        <label>SL %</label>
+        <input id="edit_sl_pct" type="text" class="bot-input-readonly" readonly>
+      </div>
+      <div class="bot-form-group">
+        <label>Durum</label>
+        <input id="edit_status" type="text" class="bot-input-editable">
+      </div>
+    </div>
+
+    <div class="bot-modal-footer">
+      <button type="button" class="bot-btn bot-btn-secondary" id="botModalCancel">Kapat</button>
+      <button type="button" class="bot-btn bot-btn-primary" disabled>Kaydet (yakında)</button>
+    </div>
+
+    <p style="margin-top:8px; font-size:11px; color:#6b7280;">
+      Şu anda bu panel sadece görsel tasarım / inceleme amaçlıdır. Sonraki adımda bu alanları
+      veritabanına bağlayıp <strong>"Bot Profili Kaydet"</strong> endpoint’ine POST edeceğiz.
+    </p>
+  </div>
+</div>
+
+
+
+
+
+<script>
+  // ================= 1. KISIM: HESAP DÖNÜŞÜM HESAPLARI =================
+
+  // Canlı hesap equity/cash/BP map'leri
+  var ACCOUNT_EQUITIES = {};
+  var ACCOUNT_DETAILS  = {};
+
+  function getRowEquity(row) {
+    var cells = row.getElementsByTagName('td');
+    var account = (cells.length >= 4 ? cells[3].innerText.trim() : null);
+
+    // 1) Canlı equity haritası
+    if (account && ACCOUNT_EQUITIES[account]) {
+      return ACCOUNT_EQUITIES[account];
+    }
+
+    // 2) Satırın kendi data-equity'si (fallback)
+    var eqAttr = row.getAttribute('data-equity');
+    var eqVal = parseFloat(eqAttr);
+    if (!isNaN(eqVal) && eqVal > 0) {
+      return eqVal;
+    }
+    return 0;
+  }
+
+  function updateConversionForRow(row) {
+    var cells = row.getElementsByTagName('td');
+    if (cells.length < 13) return;
+
+    var mode = cells[5].innerText.trim();
+    var usdVal = parseFloat(cells[6].innerText.trim().replace(',', '.'));
+    var pctVal = parseFloat(cells[7].innerText.trim().replace(',', '.'));
+    var convCell = cells[11];
+
+    if (!convCell) return;
+    convCell.innerText = '';
+
+    var eq = getRowEquity(row);
+    if (!eq || eq <= 0) return;
+
+    if (mode === 'USD' && !isNaN(usdVal) && usdVal > 0) {
+      var pct = (usdVal / eq) * 100.0;
+      convCell.innerText = usdVal.toFixed(0) + ' $ ≈ ' + pct.toFixed(2) + ' %';
+    } else if (mode.indexOf('%') !== -1 && !isNaN(pctVal) && pctVal > 0) {
+      var usd = eq * pctVal / 100.0;
+      convCell.innerText = pctVal.toFixed(2) + ' % ≈ ' + usd.toFixed(0) + ' $';
+    }
+  }
+
+  function updateAllConversions() {
+    document.querySelectorAll('.bot-table tbody tr.bot-row').forEach(function (row) {
+      updateConversionForRow(row);
+    });
+  }
+
+  // ================= 2. KISIM: HESAP ÖZETİNDEN CANLI EQUITY ÇEKME =================
+
+  // /admin/api/account çıktısını kullanarak hem ACCOUNT_EQUITIES,
+  // hem de ekranda Hesap Özet pill'lerini dolduracağız.
+
+  function renderAccountSummaryPills() {
+    var container = document.getElementById('botAccountSummary');
+    if (!container) return;
+
+    container.innerHTML = '';
+
+    var keys = Object.keys(ACCOUNT_DETAILS);
+    if (!keys.length) return;
+
+    keys.forEach(function (acc) {
+      var info = ACCOUNT_DETAILS[acc] || {};
+
+      var equity = Number(info.equity) || 0;
+      var cash   = Number(info.cash) || 0;
+      var bp     = Number(info.buying_power) || 0;
+
+      var div = document.createElement('div');
+      div.className = 'bot-account-pill';
+
+      div.innerHTML =
+        '<span class="label">Hesap: </span><span class="value">' + acc + '</span>' +
+        ' &nbsp; | &nbsp; ' +
+        '<span class="label">Eq:</span> ' + equity.toFixed(0) + ' $' +
+        ' &nbsp; ' +
+        '<span class="label">Cash:</span> ' + cash.toFixed(0) + ' $' +
+        ' &nbsp; ' +
+        '<span class="label">BP:</span> ' + bp.toFixed(0) + ' $';
+
+      container.appendChild(div);
+    });
+  }
+
+  function initAccountEquitiesFromApi() {
+    fetch('/admin/api/account')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        // Eski map'i sıfırla
+        ACCOUNT_EQUITIES = {};
+        ACCOUNT_DETAILS  = {};
+
+        if (data && data.accounts) {
+          Object.keys(data.accounts).forEach(function (acc) {
+            var info = data.accounts[acc] || {};
+            ACCOUNT_EQUITIES[acc] = Number(info.equity) || 0;
+            ACCOUNT_DETAILS[acc]  = info;
+          });
+        } else if (data && data.account && data.account.account) {
+          // Tek hesaplı fallback
+          var acc = data.account.account;
+          ACCOUNT_EQUITIES[acc] = Number(data.account.equity) || 0;
+          ACCOUNT_DETAILS[acc]  = data.account;
+        }
+
+        // 1) Tablodaki Hesap Dönüşüm sütunlarını güncelle
+        updateAllConversions();
+
+        // 2) Üstteki Hesap Özet pill'lerini çiz
+        renderAccountSummaryPills();
+      })
+      .catch(function (err) {
+        console.error('Hesap özeti alınamadı:', err);
+      });
+  }
+
+  // ================= 3. KISIM: MODAL LOJİĞİ =================
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var modal     = document.getElementById('botModal');
+    var closeBtn  = document.getElementById('botModalClose');
+    var cancelBtn = document.getElementById('botModalCancel');
+    var titleEl   = document.getElementById('botModalTitle');
+
+    function openModalFromRow(row) {
+      var cells = row.getElementsByTagName('td');
+      if (cells.length < 13) return;
+
+      document.getElementById('edit_bot_name').value      = cells[0].innerText.trim();
+      document.getElementById('edit_symbol').value        = cells[1].innerText.trim();
+      document.getElementById('edit_tf').value            = cells[2].innerText.trim();
+      document.getElementById('edit_account').value       = cells[3].innerText.trim();
+      document.getElementById('edit_portfolio').value     = cells[4].innerText.trim();
+      document.getElementById('edit_mode').value          = cells[5].innerText.trim();
+      document.getElementById('edit_usd_per_order').value = cells[6].innerText.trim();
+      document.getElementById('edit_pct_per_order').value = cells[7].innerText.trim();
+      document.getElementById('edit_max_open').value      = cells[8].innerText.trim();
+      document.getElementById('edit_tp_pct').value        = cells[9].innerText.trim();
+      document.getElementById('edit_sl_pct').value        = cells[10].innerText.trim();
+      document.getElementById('edit_status').value        = cells[12].innerText.trim();
+
+      titleEl.innerText = cells[0].innerText.trim() + ' – ' + cells[1].innerText.trim();
+      modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+
+    document.querySelectorAll('.bot-table tbody tr.bot-row').forEach(function (row) {
+      row.addEventListener('click', function () {
+        openModalFromRow(row);
+      });
+    });
+
+    if (closeBtn)  closeBtn.addEventListener('click', closeModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) {
+          closeModal();
+        }
+      });
+    }
+
+    // Sayfa yüklenince:
+    // 1) IBKR'dan canlı hesap özetini çek
+    // 2) Equities + Hesap pill'lerini doldur
+    initAccountEquitiesFromApi();
+  });
+</script>
+
+{% endblock %}

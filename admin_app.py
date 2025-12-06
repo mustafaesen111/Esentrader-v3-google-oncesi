@@ -2,6 +2,7 @@ import os
 import sys
 import json
 
+
 import requests
 from flask import Flask, render_template, jsonify, redirect, url_for, request
 from datetime import datetime
@@ -53,6 +54,25 @@ def admin_ping():
 @app.route("/admin")
 def admin_index():
     return redirect(url_for("admin_home"))
+
+
+# ================================================================
+
+# ROOT YÖNLENDİRME
+
+# ====================================================
+#  BOT RISK DASHBOARD ROUTE'LARI – BURAYA EKLE
+# ====================================================
+
+
+@app.route("/admin/bot-risk")
+def admin_bot_risk():
+    """
+    Şimdilik sadece boş bir şablon döndürüyoruz.
+    İleride burada gerçek Bot Risk tablosu olacak.
+    """
+    return render_template("admin_bot_risk.html")
+
 
 
 # ================================================================
@@ -195,15 +215,47 @@ def _proxy_json_multi(paths: list[str], method: str = "GET", payload: dict | Non
 # ================================================================
 @app.route("/admin/api/account")
 def admin_api_account():
-    # Sırayla bu path'leri dener:
-    # 1) /api/account
-    # 2) /api/ibkr/account
-    # 3) /api/ibkr/account_summary
-    return _proxy_json_multi(
-        ["/api/account", "/api/ibkr/account", "/api/ibkr/account_summary"],
-        method="GET",
-        timeout=8,
-    )
+    """
+    Admin panel için 3 IBKR hesabının özetini döner.
+    Şimdilik statik; ileride Boru API / IBKR'den canlı gelecek.
+    """
+
+    accounts = {
+        "U9760949": {
+            "equity": 4500.0,     # GROWTH hesabı equity
+            "cash": 2100.0,
+            "buying_power": 9000.0,
+            "currency": "USD",
+        },
+        "U14813758": {
+            "equity": 3000.0,     # GOLD hesabı equity
+            "cash": 1500.0,
+            "buying_power": 6000.0,
+            "currency": "USD",
+        },
+        "U23330667": {
+            "equity": 5000.0,     # POWER_ETF hesabı equity (rakamları istersen değiştir)
+            "cash": 2500.0,
+            "buying_power": 10000.0,
+            "currency": "USD",
+        },
+    }
+
+    # Ana hesabın hangisi ise:
+    main_code = "U9760949"
+    main_acc = accounts[main_code]
+
+    return jsonify({
+        "ok": True,
+        "account": {
+            "account": main_code,
+            "equity": main_acc["equity"],
+            "cash": main_acc["cash"],
+            "buying_power": main_acc["buying_power"],
+            "currency": main_acc["currency"],
+        },
+        "accounts": accounts
+    })
 
 
 # ================================================================
@@ -243,16 +295,11 @@ def admin_api_order():
     payload.setdefault("source", "admin_trade_panel")
 
     # 2) Manuel emir defterine LOG yaz
-    try:
-        log_path = os.path.join(os.path.dirname(__file__), "manual_orders.log")
-        log_entry = {
-            "ts": datetime.utcnow().isoformat() + "Z",
-            **payload,
-        }
-        with open(log_path, "a", encoding="utf-8") as f:
-            f.write(json.dumps(log_entry, ensure_ascii=False) + "\n")
-    except Exception as e:
-        print("admin_api_order log error:", e)
+# ============================================================
+
+
+
+# ============================================================
 
     # 3) Eski davranış: Boru API'ye proxy yap (hiç dokunmuyoruz)
     #    1) /api/order

@@ -15,12 +15,6 @@ IBKR ana hesap için manuel emir ekranı ve açık pozisyon özeti.
     margin-bottom: 16px;
   }
 
-  .trade-grid-bottom {
-    display: grid;
-    grid-template-columns: minmax(0, 2.2fr) minmax(0, 2fr);
-    gap: 16px;
-  }
-
   .trade-card {
     background: var(--bg-card);
     border-radius: 14px;
@@ -96,25 +90,41 @@ IBKR ana hesap için manuel emir ekranı ve açık pozisyon özeti.
     color: var(--text-main);
   }
 
-  .order-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 8px;
+  .card-section {
+    margin-top: 16px;
+    background: var(--bg-card);
+    border-radius: 14px;
+    border: 1px solid var(--border-soft);
+    padding: 14px 16px 12px;
   }
 
-  .order-grid-full {
-    grid-column: 1 / -1;
+  .card-section-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 4px;
   }
 
-  .form-label {
+  .card-section-subtitle {
     font-size: 11px;
     color: var(--text-soft);
+    margin-bottom: 10px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
+
+  .form-field label {
+    font-size: 11px;
+    color: var(--text-soft);
+    display: block;
     margin-bottom: 3px;
   }
 
-  .form-input,
-  .form-select {
+  .form-field input,
+  .form-field select {
     width: 100%;
     background: var(--bg-card-soft);
     border-radius: 8px;
@@ -124,64 +134,46 @@ IBKR ana hesap için manuel emir ekranı ve açık pozisyon özeti.
     color: var(--text-main);
   }
 
-  .form-input::placeholder {
-    color: #64748b;
+  .form-field small {
+    font-size: 10px;
+    color: var(--text-soft);
+    display: block;
+    margin-top: 4px;
   }
 
-  .order-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 10px;
+  .radio-group {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
   }
 
-  .btn-buy {
-    border-radius: 999px;
-    padding: 8px 10px;
-    border: 1px solid rgba(34, 197, 94, 0.8);
-    background: linear-gradient(135deg, rgba(21, 128, 61, 0.5), rgba(34, 197, 94, 0.7));
-    color: #e5ffe9;
-    font-size: 13px;
-    cursor: pointer;
+  .radio-group input {
+    margin-right: 4px;
   }
 
-  .btn-sell {
-    border-radius: 999px;
-    padding: 8px 10px;
-    border: 1px solid rgba(248, 113, 113, 0.9);
-    background: linear-gradient(135deg, rgba(127, 29, 29, 0.7), rgba(248, 113, 113, 0.8));
-    color: #ffe5e5;
-    font-size: 13px;
-    cursor: pointer;
+  #positions-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
   }
 
-  .btn-buy:hover {
-    filter: brightness(1.05);
+  #positions-table th,
+  #positions-table td {
+    border-bottom: 1px solid var(--border-soft);
+    padding: 6px 8px;
+    text-align: left;
   }
 
-  .btn-sell:hover {
-    filter: brightness(1.05);
-  }
-
-  .order-status {
-    margin-top: 6px;
+  #positions-table th {
     font-size: 11px;
     color: var(--text-soft);
-    min-height: 16px;
-  }
-
-  .order-status.ok {
-    color: #4ade80;
-  }
-
-  .order-status.err {
-    color: #fca5a5;
   }
 
   .positions-empty {
     font-size: 12px;
     color: #fca5a5;
     margin-top: 4px;
+    text-align: center;
   }
 
   #trade-json {
@@ -201,8 +193,7 @@ IBKR ana hesap için manuel emir ekranı ve açık pozisyon özeti.
   }
 
   @media (max-width: 1100px) {
-    .trade-grid-top,
-    .trade-grid-bottom {
+    .trade-grid-top {
       grid-template-columns: minmax(0, 1fr);
     }
   }
@@ -228,7 +219,8 @@ IBKR ana hesap için manuel emir ekranı ve açık pozisyon özeti.
   <!-- === HESAP ÖZETİ === -->
   <div class="trade-card">
     <div class="trade-card-header">
-      <div>
+      <div> 
+
         <div class="trade-card-title">Hesap Özeti</div>
         <div class="trade-card-sub">Boru API’den IBKR ana hesap bilgisi. Toplam Net Değer (Equity).</div>
       </div>
@@ -256,224 +248,234 @@ IBKR ana hesap için manuel emir ekranı ve açık pozisyon özeti.
   </div>
 </div>
 
-  <!-- MANUEL EMİR PANELİ -->
 
+<!-- === PORTFÖY HESAP ÖZETLERİ (Growth / Gold / Power) === -->
 
+<!-- GROWTH PORTFÖY KARTI (U7960949) -->
+<div class="trade-card">
+  <div class="trade-card-header">
+    <div class="trade-card-title">Growth Portföy</div>
+    <div class="trade-card-sub">Hesap: U7960949</div>
+  </div>
 
-<!-- Manuel Emir Paneli -->
-<div class="col-lg-4 col-md-5">
-  <div class="card mb-4">
-    <div class="card-header pb-0">
-      <h6 class="mb-0">Manuel Emir Paneli</h6>
-      <p class="text-xs text-secondary mb-0">
-        Sembol yaz → yön / miktar / TP / SL gir → Emri Gönder
-      </p>
+  <div class="trade-main-value" id="growth-equity">-</div>
+
+  <div class="trade-account-row">
+    <div class="stat-box">
+      <div class="stat-label">Nakit</div>
+      <div class="stat-value" id="growth-cash">-</div>
     </div>
-    <div class="card-body pt-3">
-      <form id="manual-order-form" onsubmit="return sendManualOrder(event);">
-        
-        <!-- Sembol -->
-        <div class="mb-3">
-          <label for="order-symbol" class="form-label text-sm">Sembol</label>
-          <input
-            type="text"
-            class="form-control form-control-sm"
-            id="order-symbol"
-            name="symbol"
-            placeholder="Örn: GLDM, NVDA"
-            autocomplete="off"
-          >
-          <small class="text-xs text-secondary">
-            Bu alan, TradingView grafiğiyle bağlantılıdır.  
-            Buraya ne yazarsan grafik de o sembole geçer.
-          </small>
-        </div>
 
-        <!-- Yön (Al / Sat) -->
-        <div class="mb-3">
-          <label class="form-label text-sm d-block mb-1">Yön</label>
-          <div class="d-flex gap-2">
-            <div class="form-check">
-              <input
-                class="form-check-input"
-                type="radio"
-                name="side"
-                id="order-side-buy"
-                value="BUY"
-                checked
-              >
-              <label class="form-check-label text-sm" for="order-side-buy">
-                AL (Long)
-              </label>
-            </div>
-            <div class="form-check">
-              <input
-                class="form-check-input"
-                type="radio"
-                name="side"
-                id="order-side-sell"
-                value="SELL"
-              >
-              <label class="form-check-label text-sm" for="order-side-sell">
-                SAT (Pozisyon Kapat / Short değil)
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <!-- Miktar & USD Tutar -->
-        <div class="mb-3">
-          <label class="form-label text-sm d-block mb-1">Miktar</label>
-          <div class="row g-2">
-            <div class="col-6">
-              <input
-                type="number"
-                step="0.0001"
-                min="0"
-                class="form-control form-control-sm"
-                id="order-qty"
-                name="quantity"
-                placeholder="Adet"
-              >
-              <small class="text-xs text-secondary">Adet (lot)</small>
-            </div>
-            <div class="col-6">
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                class="form-control form-control-sm"
-                id="order-usd"
-                name="usd_amount"
-                placeholder="USD"
-              >
-              <small class="text-xs text-secondary">USD Tutar (opsiyonel)</small>
-            </div>
-          </div>
-          <small class="text-xs text-secondary d-block mt-1">
-            Emir gönderirken backend, <strong>öncelik sırası</strong>:
-            <strong>USD tutar → Adet</strong> olarak hesaplama yapabilir.
-          </small>
-        </div>
-
-        <!-- TP / SL (%) -->
-        <div class="mb-3">
-          <label class="form-label text-sm d-block mb-1">
-            TP / Zarar Kes (SL)
-          </label>
-          <div class="row g-2">
-            <div class="col-6">
-              <div class="input-group input-group-sm">
-                <input
-                  type="number"
-                  step="0.1"
-                  class="form-control"
-                  id="order-tp-percent"
-                  name="tp_percent"
-                  placeholder="2.4"
-                >
-                <span class="input-group-text">%</span>
-              </div>
-              <small class="text-xs text-secondary">TP (%) – Kâr Al</small>
-            </div>
-            <div class="col-6">
-              <div class="input-group input-group-sm">
-                <input
-                  type="number"
-                  step="0.1"
-                  class="form-control"
-                  id="order-sl-percent"
-                  name="sl_percent"
-                  placeholder="2.0"
-                >
-                <span class="input-group-text">%</span>
-              </div>
-              <small class="text-xs text-secondary">SL (%) – Zarar Kes</small>
-            </div>
-          </div>
-          <small class="text-xs text-secondary d-block mt-1">
-            Örnek: TP 2.4 → giriş fiyatından <strong>%2.4</strong> kârda
-            otomatik çıkış. SL 2.0 → giriş fiyatından <strong>%2</strong> zararda
-            kes.
-          </small>
-        </div>
-
-        <!-- Not / Etiket (opsiyonel) -->
-        <div class="mb-3">
-          <label for="order-note" class="form-label text-sm">Not / Etiket (opsiyonel)</label>
-          <input
-            type="text"
-            class="form-control form-control-sm"
-            id="order-note"
-            name="note"
-            placeholder="Örn: GLDM Kademe 3, Esen V3 sinyali"
-          >
-        </div>
-
-        <!-- Gönder Butonu -->
-        <div class="d-grid">
-          <button
-            type="submit"
-            class="btn btn-success btn-sm"
-            id="order-submit-btn"
-          >
-            Emri Gönder
-          </button>
-        </div>
-
-        <!-- Hata / Bilgi Mesajı -->
-        <div class="mt-2">
-          <small id="order-message" class="text-xs text-secondary"></small>
-        </div>
-      </form>
+    <div class="stat-box">
+      <div class="stat-label">Buying Power</div>
+      <div class="stat-value" id="growth-bp">-</div>
     </div>
   </div>
 </div>
-<!-- /Manuel Emir Paneli -->
 
+<!-- GOLD PORTFÖY KARTI (U14813758) -->
+<div class="trade-card">
+  <div class="trade-card-header">
+    <div class="trade-card-title">Gold Portföy</div>
+    <div class="trade-card-sub">Hesap: U14813758</div>
+  </div>
 
-  <!-- AÇIK POZİSYONLAR -->
-  <div class="trade-card">
-    <div class="trade-card-header">
-      <div>
-        <div class="trade-card-title">Açık Pozisyonlar</div>
-        <div class="trade-card-sub">/api/positions cevabından özet tablo.</div>
-      </div>
-      <button id="btn-refresh-positions" class="trade-btn-refresh">Yenile</button>
+  <div class="trade-main-value" id="gold-equity">-</div>
+
+  <div class="trade-account-row">
+    <div class="stat-box">
+      <div class="stat-label">Nakit</div>
+      <div class="stat-value" id="gold-cash">-</div>
     </div>
 
-    <div id="positions-wrapper">
-      <table id="positions-table">
-        <thead>
-        <tr>
-          <th>SEMBOL</th>
-          <th>ADET</th>
-          <th>ORT. FİYAT</th>
-          <th>GÜNCEL FİYAT</th>
-          <th>K/Z ($)</th>
-          <th>K/Z (%)</th>
-        </tr>
-        </thead>
-        <tbody id="positions-body">
-        <tr>
-          <td colspan="6" class="positions-empty">Açık pozisyon yok.</td>
-        </tr>
-        </tbody>
-      </table>
+    <div class="stat-box">
+      <div class="stat-label">Buying Power</div>
+      <div class="stat-value" id="gold-bp">-</div>
+    </div>
+  </div>
+</div>
+
+<!-- POWER ETF PORTFÖY KARTI (U23330667) -->
+<div class="trade-card">
+  <div class="trade-card-header">
+    <div class="trade-card-title">Power ETF Portföy</div>
+    <div class="trade-card-sub">Hesap: U23330667</div>
+  </div>
+
+  <div class="trade-main-value" id="power-equity">-</div>
+
+  <div class="trade-account-row">
+    <div class="stat-box">
+      <div class="stat-label">Nakit</div>
+      <div class="stat-value" id="power-cash">-</div>
+    </div>
+
+    <div class="stat-box">
+      <div class="stat-label">Buying Power</div>
+      <div class="stat-value" id="power-bp">-</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= MANUEL EMIR PANELI ================= -->
+<div class="card-section" id="manual-order-panel">
+  <div class="card-section-title">
+    Manuel Emir Paneli
+  </div>
+  <p class="card-section-subtitle">
+    Sembol yaz → yön → miktar / USD → TP / SL → Portföy seç → Gönder.
+  </p>
+
+  <form id="manual-order-form" onsubmit="return false;">
+    <div class="form-grid">
+
+      <!-- Sembol -->
+      <div class="form-field">
+        <label for="order-symbol">Sembol</label>
+        <input type="text" id="order-symbol" value="GLDM" placeholder="Örn: GLDM, NVDA" />
+        <small>TradingView grafiğiyle bağlantılı. Buraya ne yazarsan grafik de o sembole geçer.</small>
+      </div>
+
+      <!-- Yön -->
+      <div class="form-field">
+        <label>Yön</label>
+        <div class="radio-group">
+          <label>
+            <input type="radio" name="side" value="BUY" checked />
+            AL (Long)
+          </label>
+          <label style="margin-left: 12px;">
+            <input type="radio" name="side" value="SELL" />
+            SAT (Pozisyon kapat / azalt)
+          </label>
+        </div>
+      </div>
+
+      <!-- Portföy seçimi -->
+      <div class="form-field">
+        <label for="order-portfolio">Portföy</label>
+        <select id="order-portfolio">
+          <option value="growth" selected>Growth (ana hesap)</option>
+          <option value="gold">Gold Portföy</option>
+          <option value="power_etf">Power ETF Portföy</option>
+        </select>
+        <small>
+          Growth → U7960949, Gold → U14813758, Power ETF → U23330667
+        </small>
+      </div>
+
+      <!-- Emir Tipi -->
+      <div class="form-field">
+        <label>Emir Tipi</label>
+        <div class="radio-group">
+          <label>
+            <input type="radio" name="order_type" value="MKT" checked />
+            Market
+          </label>
+          <label style="margin-left: 12px;">
+            <input type="radio" name="order_type" value="LMT" />
+            Limit
+          </label>
+        </div>
+      </div>
+
+      <!-- Limit Fiyatı -->
+      <div class="form-field">
+        <label for="order-limit">Limit Fiyatı (opsiyonel)</label>
+        <input type="number" step="0.01" id="order-limit" placeholder="Sadece Limit seçiliyse kullanılır" />
+      </div>
+
+      <!-- Miktar / USD -->
+      <div class="form-field">
+        <label>Miktar</label>
+        <div class="radio-group">
+          <label>
+            <input type="radio" name="qty_mode" value="adet" checked />
+            Adet
+          </label>
+          <label style="margin-left: 12px;">
+            <input type="radio" name="qty_mode" value="usd" />
+            USD Tutar
+          </label>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <input type="number" step="0.0001" id="order-qty" placeholder="Adet (lot)" />
+          <input type="number" step="0.01" id="order-usd" placeholder="USD Tutar (opsiyonel)" />
+        </div>
+        <small>Öncelik: USD doluysa → USD, değilse → Adet kullanılır.</small>
+      </div>
+
+      <!-- TP / SL -->
+      <div class="form-field">
+        <label for="order-tp">TP / SL (%)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="number" step="0.1" id="order-tp" placeholder="TP (%)" value="2.4" />
+          <input type="number" step="0.1" id="order-sl" placeholder="SL (%)" value="2.0" />
+        </div>
+        <small>Örn: TP 2.4 → giriş fiyatından %2.4 kârda otomatik çıkış.</small>
+      </div>
+
+      <!-- Not -->
+      <div class="form-field">
+        <label for="order-note">Not</label>
+        <input type="text" id="order-note" placeholder="Emir notu (opsiyonel)" />
+      </div>
+
+    </div>
+
+    <div style="margin-top:16px; display:flex; align-items:center; gap:12px;">
+      <button type="button" id="btn-send-order" class="btn btn-primary">
+        Emri Gönder
+      </button>
+      <span id="order-status" style="font-size:13px; color:#9caac7;"></span>
+    </div>
+  </form>
+</div>
+<!-- ================= /MANUEL EMIR PANELI ================= -->
+
+<!-- AÇIK POZİSYONLAR -->
+<div class="trade-card" style="margin-top:16px;">
+  <div class="trade-card-header">
+    <div>
+      <div class="trade-card-title">Açık Pozisyonlar</div>
+      <div class="trade-card-sub">/api/positions cevabından özet tablo.</div>
+    </div>
+    <button id="btn-refresh-positions" class="trade-btn-refresh">Yenile</button>
+  </div>
+
+  <div id="positions-wrapper">
+    <table id="positions-table">
+      <thead>
+      <tr>
+        <th>SEMBOL</th>
+        <th>ADET</th>
+        <th>ORT. FİYAT</th>
+        <th>GÜNCEL FİYAT</th>
+        <th>K/Z ($)</th>
+        <th>K/Z (%)</th>
+      </tr>
+      </thead>
+      <tbody id="positions-body">
+      <tr>
+        <td colspan="6" class="positions-empty">Açık pozisyon yok.</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- JSON DEBUG -->
+<div class="trade-card" style="margin-top:16px;">
+  <div class="trade-card-header">
+    <div>
+      <div class="trade-card-title">Ham JSON (Debug)</div>
+      <div class="trade-card-sub">Hesap + pozisyon JSON çıktıları. Mapping kontrolü için.</div>
     </div>
   </div>
 
-  <!-- JSON DEBUG -->
-  <div class="trade-card">
-    <div class="trade-card-header">
-      <div>
-        <div class="trade-card-title">Ham JSON (Debug)</div>
-        <div class="trade-card-sub">Hesap + pozisyon JSON çıktıları. Gerçek API cevabını burada görebilirsin (mapping kontrolü için).</div>
-      </div>
-    </div>
-
-    <textarea id="trade-json" readonly>{}</textarea>
-  </div>
+  <textarea id="trade-json" readonly>{}</textarea>
 </div>
 
 <script>
@@ -511,7 +513,6 @@ IBKR ana hesap için manuel emir ekranı ve açık pozisyon özeti.
     if (accData && accData.ok) {
       let acc = accData.account || accData.account_summary || null;
 
-      // Birden fazla hesap varsa
       if (!acc && Array.isArray(accData.accounts) && accData.accounts.length > 0) {
         if (accData.accounts.length === 1) {
           acc = accData.accounts[0];
@@ -624,7 +625,6 @@ IBKR ana hesap için manuel emir ekranı ve açık pozisyon özeti.
       fetchJson("/admin/api/positions"),
     ]);
 
-    // JSON debug
     const debugBox = document.getElementById("trade-json");
     debugBox.value = JSON.stringify({account: accData, positions: posData}, null, 2);
 
@@ -632,66 +632,97 @@ IBKR ana hesap için manuel emir ekranı ve açık pozisyon özeti.
     fillPositionsTable(posData);
   }
 
-  async function sendOrder(side) {
+  (function () {
+    const form = document.getElementById("manual-order-form");
+    const btn = document.getElementById("btn-send-order");
     const statusEl = document.getElementById("order-status");
-    statusEl.classList.remove("ok", "err");
-    statusEl.textContent = "Emir gönderiliyor...";
 
-    const symbol = document.getElementById("order-symbol").value.trim().toUpperCase();
-    const orderType = document.getElementById("order-type").value;
-    const qtyRaw = document.getElementById("order-qty").value;
-    const usdRaw = document.getElementById("order-usd").value;
-    const limitRaw = document.getElementById("order-limit").value;
-    const note = document.getElementById("order-note").value.trim();
+    if (!form || !btn) return;
 
-    const qty = qtyRaw ? Number(qtyRaw) : null;
-    const usd = usdRaw ? Number(usdRaw) : null;
-    const limitPrice = limitRaw ? Number(limitRaw) : null;
+    let sending = false;
 
-    if (!symbol) {
-      statusEl.textContent = "Sembol gerekli.";
-      statusEl.classList.add("err");
-      return;
-    }
-    if (!qty && !usd) {
-      statusEl.textContent = "En azından adet veya $ tutar girmelisin.";
-      statusEl.classList.add("err");
-      return;
-    }
+    async function sendManualOrder() {
+      if (sending) return;
+      sending = true;
+      btn.disabled = true;
+      statusEl.textContent = "Emir gönderiliyor...";
 
-    const payload = {
-      symbol: symbol,
-      side: side,                 // BUY / SELL
-      order_type: orderType,      // MARKET / LIMIT
-      quantity: qty,
-      usd_amount: usd,
-      limit_price: limitPrice,
-      note: note || null,
-    };
+      const symbol = (document.getElementById("order-symbol").value || "").trim().toUpperCase();
+      const sideInput = form.querySelector('input[name="side"]:checked');
+      const portfolio = document.getElementById("order-portfolio").value || "growth";
 
-    try {
-      const resp = await fetch("/admin/api/order", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(payload),
-      });
+      const qtyMode = form.querySelector('input[name="qty_mode"]:checked')?.value || "adet";
+      const qtyVal = parseFloat(document.getElementById("order-qty").value || "0");
+      const usdVal = parseFloat(document.getElementById("order-usd").value || "0");
 
-      const data = await resp.json().catch(() => null);
+      const tpVal = parseFloat(document.getElementById("order-tp").value || "0");
+      const slVal = parseFloat(document.getElementById("order-sl").value || "0");
+      const note = document.getElementById("order-note").value || "";
 
-      if (resp.ok && data && data.ok !== false) {
-        statusEl.textContent = "Emir gönderildi. Yanıt: " + JSON.stringify(data).slice(0, 180) + "...";
-        statusEl.classList.add("ok");
-        // Emirden sonra pozisyonları yenileyelim
-        refreshAll().catch(() => {});
-      } else {
-        statusEl.textContent = "Emir hatası: " + JSON.stringify(data || {status: resp.status}).slice(0, 200);
-        statusEl.classList.add("err");
+      const orderType = form.querySelector('input[name="order_type"]:checked')?.value || "MKT";
+      const limitPrice = parseFloat(document.getElementById("order-limit").value || "0");
+
+      if (!symbol || !sideInput) {
+        statusEl.textContent = "Sembol ve yön zorunlu.";
+        sending = false;
+        btn.disabled = false;
+        return;
       }
-    } catch (e) {
-      statusEl.textContent = "Ağ hatası: " + e;
-      statusEl.classList.add("err");
+
+      const side = sideInput.value;
+
+      let qty = null;
+      let usd_amount = null;
+      if (qtyMode === "usd") {
+        if (usdVal > 0) usd_amount = usdVal;
+      } else {
+        if (qtyVal > 0) qty = qtyVal;
+      }
+
+      const payload = {
+        symbol: symbol,
+        side: side,
+        qty: qty,
+        usd_amount: usd_amount,
+        tp_percent: tpVal || null,
+        sl_percent: slVal || null,
+        note: note || null,
+        portfolio: portfolio,
+        order_type: orderType,
+        limit_price: orderType === "LMT" && limitPrice > 0 ? limitPrice : null,
+        source: "manual_panel"
+      };
+
+      try {
+        const resp = await fetch("/admin/api/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        let data = {};
+        try {
+          data = await resp.json();
+        } catch (e) {}
+
+        if (!resp.ok || !data.ok) {
+          statusEl.textContent =
+            "Hata: " + (data && data.error ? data.error : ("HTTP " + resp.status));
+        } else {
+          statusEl.textContent = data.message || "Emir kaydedildi.";
+          refreshAll().catch(() => {});
+        }
+      } catch (err) {
+        console.error("manual order error:", err);
+        statusEl.textContent = "Network hatası veya API yanıt vermedi.";
+      } finally {
+        sending = false;
+        btn.disabled = false;
+      }
     }
-  }
+
+    btn.addEventListener("click", sendManualOrder);
+  })();
 
   document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("btn-refresh-all").addEventListener("click", () => {
@@ -700,80 +731,14 @@ IBKR ana hesap için manuel emir ekranı ve açık pozisyon özeti.
     document.getElementById("btn-refresh-positions").addEventListener("click", () => {
       refreshAll().catch(() => {});
     });
-    document.getElementById("btn-order-buy").addEventListener("click", () => {
-      sendOrder("BUY").catch(() => {});
-    });
-    document.getElementById("btn-order-sell").addEventListener("click", () => {
-      sendOrder("SELL").catch(() => {});
-    });
 
-    // Sayfa açılır açılmaz veriyi çek
     refreshAll().catch(() => {});
   });
 </script>
 
-
-<!-- TradingView: Sembol Grafiği -->
+<!-- TradingView: Sembol Grafiği (tek widget) -->
 <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
 <script>
-let tvWidget = null;
-
-function loadTVChart(symbol) {
-  try {
-    if (!window.TradingView) {
-      console.warn("TradingView yüklenmedi.");
-      return;
-    }
-
-    // Eski widget'ı temizle
-    if (tvWidget && tvWidget.remove) {
-      tvWidget.remove();
-    }
-
-    // Yeni grafiği oluştur
-    tvWidget = new TradingView.widget({
-      container_id: "tv_chart_container",
-      autosize: true,
-      symbol: symbol,
-      interval: "D",
-      timezone: "Etc/UTC",
-      theme: "dark",
-      style: "1",
-      toolbar_bg: "#000000",
-      hide_top_toolbar: false,
-      hide_legend: false,
-      withdateranges: true,
-      allow_symbol_change: true,
-      studies: ["MASimple@tv-basicstudies"],
-    });
-  } catch (e) {
-    console.error("TradingView hata:", e);
-  }
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  const symbolInput = document.getElementById("order-symbol");
-
-  // Sembol input'u yoksa bile en azından GLDM grafiğini yükle
-  if (!symbolInput) {
-    loadTVChart("GLDM");
-    return;
-  }
-
-  // Sayfa açılır açılmaz ilk grafik
-  loadTVChart(symbolInput.value.trim() || "GLDM");
-
-  // Sembol alanı değişince grafiği güncelle
-  symbolInput.addEventListener("input", () => {
-    const sym = symbolInput.value.trim() || "GLDM";
-    loadTVChart(sym);
-  });
-});
-
-
-<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
-<script>
-// TradingView sembol grafiği
 let tvWidget = null;
 
 function loadTVChart(symbol) {
@@ -825,121 +790,106 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 <script>
-function sendManualOrder(event) {
-  // Normal submit’i durdur
-  if (event) {
-    event.preventDefault();
-  }
+  document.addEventListener('DOMContentLoaded', function () {
 
-  const ORDER_API_URL = "/admin/api/order";
+    // --- 1) Ana karttaki Hesap Özeti alanlarını doldurur ---
+    function renderMainAccount(info) {
+      var eqEl   = document.getElementById('account-equity');
+      var cashEl = document.getElementById('account-cash');
+      var bpEl   = document.getElementById('account-buying-power');
+      var curEl  = document.getElementById('account-currency');
 
-  const symbolInput = document.getElementById("order-symbol");
-  const qtyInput    = document.getElementById("order-qty");
-  const usdInput    = document.getElementById("order-usd");
-  const tpInput     = document.getElementById("order-tp-percent");
-  const slInput     = document.getElementById("order-sl-percent");
-  const noteInput   = document.getElementById("order-note");
-  const messageBox  = document.getElementById("order-message");
-  const submitBtn   = document.getElementById("order-submit-btn");
-
-  function setMessage(text, isError = false) {
-    if (!messageBox) return;
-    messageBox.textContent = text || "";
-    messageBox.style.color = isError ? "#ff4d4d" : "#9caac7";
-  }
-
-  if (!symbolInput) {
-    setMessage("Form bulunamadı.", true);
-    return false;
-  }
-
-  const symbolRaw = (symbolInput.value || "").trim();
-  const symbol = symbolRaw.toUpperCase();
-  const side = document.getElementById("order-side-sell").checked ? "SELL" : "BUY";
-
-  const qtyVal  = qtyInput.value !== "" ? parseFloat(qtyInput.value) : null;
-  const usdVal  = usdInput.value !== "" ? parseFloat(usdInput.value) : null;
-  const tpVal   = tpInput.value  !== "" ? parseFloat(tpInput.value)  : null;
-  const slVal   = slInput.value  !== "" ? parseFloat(slInput.value)  : null;
-  const noteVal = (noteInput.value || "").trim() || null;
-
-  if (!symbol) {
-    setMessage("Lütfen sembol gir.", true);
-    return false;
-  }
-
-  if ((qtyVal === null || isNaN(qtyVal)) && (usdVal === null || isNaN(usdVal))) {
-    setMessage("En az Adet veya USD tutarından birini girmen gerekiyor.", true);
-    return false;
-  }
-
-  if (qtyVal !== null && qtyVal <= 0) {
-    setMessage("Adet 0'dan büyük olmalı.", true);
-    return false;
-  }
-
-  if (usdVal !== null && usdVal <= 0) {
-    setMessage("USD tutar 0'dan büyük olmalı.", true);
-    return false;
-  }
-
-  const payload = {
-    symbol: symbol,
-    side: side,
-    quantity: qtyVal,
-    usd_amount: usdVal,
-    tp_percent: tpVal,
-    sl_percent: slVal,
-    note: noteVal,
-    source: "manual_panel"
-  };
-
-  (async () => {
-    try {
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Gönderiliyor...";
-      setMessage("Emir gönderiliyor...", false);
-
-      const response = await fetch(ORDER_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      if (!response.ok) {
-        const txt = await response.text();
-        console.error("Order error:", txt);
-        setMessage("Emir gönderilemedi. Sunucu hata döndürdü.", true);
-      } else {
-        let data = null;
-        try {
-          data = await response.json();
-          console.log("Order response:", data);
-        } catch (err) {
-          // JSON olmayabilir, sorun değil
-        }
-
-        setMessage("Emir başarıyla gönderildi.", false);
-
-        // Sembole dokunma, diğerlerini temizle
-        qtyInput.value  = "";
-        usdInput.value  = "";
-        tpInput.value   = "";
-        slInput.value   = "";
-        noteInput.value = "";
+      if (!info) {
+        if (eqEl)   eqEl.textContent   = 'Hata';
+        if (cashEl) cashEl.textContent = '-';
+        if (bpEl)   bpEl.textContent   = '-';
+        if (curEl)  curEl.textContent  = '-';
+        return;
       }
-    } catch (err) {
-      console.error("Network/JS error:", err);
-      setMessage("Ağ/JS hatası: Emir gönderilemedi.", true);
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Emri Gönder";
-    }
-  })();
 
-  // Formun sayfayı yenilemesini tamamen engelle
-  return false;
-}
+      if (eqEl)   eqEl.textContent   = (info.equity || 0).toFixed(2);
+      if (cashEl) cashEl.textContent = (info.cash || 0).toFixed(2);
+      if (bpEl)   bpEl.textContent   = (info.buying_power || 0).toFixed(2);
+      if (curEl)  curEl.textContent  = info.currency || 'USD';
+    }
+
+    // --- 2) Alt kutularda her portföy için özet göster ---
+    // ID'ler:
+    //  growth-equity / growth-cash / growth-bp
+    //  gold-equity   / gold-cash   / gold-bp
+    //  power-equity  / power-cash  / power-bp
+    function renderPortfolioCards(accounts) {
+      if (!accounts) return;
+
+      var growth = accounts["U7960949"];   // Growth
+      var gold   = accounts["U14813758"];  // Gold
+      var power  = accounts["U23330667"];  // Power ETF
+
+      function fill(prefix, info) {
+        if (!info) return;
+        var eqEl   = document.getElementById(prefix + '-equity');
+        var cashEl = document.getElementById(prefix + '-cash');
+        var bpEl   = document.getElementById(prefix + '-bp');
+
+        if (eqEl)   eqEl.textContent   = (info.equity || 0).toFixed(0) + ' $';
+        if (cashEl) cashEl.textContent = (info.cash   || 0).toFixed(0) + ' $';
+        if (bpEl)   bpEl.textContent   = (info.buying_power || 0).toFixed(0) + ' $';
+      }
+
+      fill('growth', growth);
+      fill('gold',   gold);
+      fill('power',  power);
+    }
+
+    // --- 3) /admin/api/account'tan veriyi çek ---
+    function refreshAccountCards() {
+      fetch('/admin/api/account')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.ok) {
+            console.error('account api error:', data);
+            renderMainAccount(null);
+            return;
+          }
+
+          // Ana kartta hangi hesabı göstereceğiz?
+          // 1) data.account (varsa)
+          // 2) Growth hesabı (U7960949)
+          // 3) accounts içinden ilk eleman
+          var mainInfo = null;
+
+          if (data.account) {
+            mainInfo = data.account;
+          } else if (data.accounts && data.accounts["U7960949"]) {
+            mainInfo = data.accounts["U7960949"];
+          } else if (data.accounts) {
+            var keys = Object.keys(data.accounts);
+            if (keys.length) {
+              mainInfo = data.accounts[keys[0]];
+            }
+          }
+
+          renderMainAccount(mainInfo);
+          renderPortfolioCards(data.accounts || {});
+        })
+        .catch(function (err) {
+          console.error('refreshAccountCards error:', err);
+          renderMainAccount(null);
+        });
+    }
+
+    // --- 4) "Yenile" butonuna bağla + sayfa açılınca 1 kere çağır ---
+    var btn = document.getElementById('btn-refresh-all');
+    if (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        refreshAccountCards();
+      });
+    }
+
+    // Sayfa açıldığında otomatik doldur
+    refreshAccountCards();
+  });
 </script>
 
 {% endblock %}
